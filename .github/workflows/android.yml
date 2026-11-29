@@ -1,41 +1,27 @@
 
 
 name: Build Android APK
-
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK components
-        run: |
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
-
-      - name: Extract project
-        run: unzip -q EmployeeFilesApp-v2.zip
-
-      - name: Build APK
-        run: gradle -p EmployeeFilesApp assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          name: EmployeeFilesApp-APK
-          path: EmployeeFilesApp/app/build/outputs/apk/debug/*.apk
+          gradle-version: '8.7'
+      - name: Build debug APK
+        run: |
+          DIR=$(dirname "$(find . -name settings.gradle | head -n 1)")
+          echo "Project dir: $DIR"
+          cd "$DIR"
+          gradle assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: '**/build/outputs/apk/debug/*.apk'
