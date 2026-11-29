@@ -1,5 +1,3 @@
-
-
 name: Build Android APK
 on:
   workflow_dispatch:
@@ -15,9 +13,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Unzip project
+        run: |
+          mkdir project
+          for z in *.zip; do unzip -q "$z" -d project; done
       - name: Build debug APK
         run: |
-          DIR=$(dirname "$(find . -name settings.gradle | head -n 1)")
+          DIR=$(dirname "$(find project -name settings.gradle | head -n 1)")
           echo "Project dir: $DIR"
           cd "$DIR"
           gradle assembleDebug --stacktrace
